@@ -1,0 +1,37 @@
+-- ============================================================
+-- VUES UTILES
+-- ============================================================
+
+-- Vue recettes avec categorie
+CREATE OR REPLACE VIEW VUE_RECETTES AS
+SELECT
+    R.ID_RECETTE,
+    R.NOM,
+    R.DESCRIPTION,
+    R.DIFFICULTE,
+    R.DUREE_MINUTES,
+    R.PERSONNES,
+    C.NOM AS CATEGORIE,
+    R.DATE_AJOUT
+FROM RECETTES R
+JOIN CATEGORIES C ON R.ID_CATEGORIE = C.ID_CATEGORIE;
+
+
+
+-- Vue favoris avec details
+CREATE OR REPLACE VIEW VUE_FAVORIS AS
+SELECT
+    F.ID_USER,
+    R.ID_RECETTE,
+    R.NOM,
+    R.DIFFICULTE,
+    R.DUREE_MINUTES,
+    C.NOM AS CATEGORIE
+FROM FAVORIS F
+JOIN RECETTES R ON F.ID_RECETTE = R.ID_RECETTE
+JOIN CATEGORIES C ON R.ID_CATEGORIE = C.ID_CATEGORIE;
+
+
+select *from VUE_RECETTES;
+
+select *from VUE_FAVORIS;

@@ -1,0 +1,215 @@
+-- TABLE CATEGORIES
+CREATE TABLE CATEGORIES (
+    ID_CATEGORIE    NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    NOM             VARCHAR2(50)    NOT NULL,
+    DESCRIPTION     VARCHAR2(200),
+    DATE_CREATION   DATE            DEFAULT SYSDATE
+);
+
+-- TABLE UTILISATEURS
+CREATE TABLE UTILISATEURS (
+    ID_USER         NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    NOM             VARCHAR2(100)   NOT NULL,
+    EMAIL           VARCHAR2(100)   NOT NULL UNIQUE,
+    MOT_DE_PASSE    VARCHAR2(255)   NOT NULL,
+    ROLE            VARCHAR2(20)    DEFAULT 'USER' CHECK (ROLE IN ('USER', 'ADMIN')),
+    DATE_INSCRIPTION DATE           DEFAULT SYSDATE
+);
+
+
+-- TABLE RECETTES
+CREATE TABLE RECETTES (
+    ID_RECETTE      NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    NOM             VARCHAR2(100)   NOT NULL,
+    DESCRIPTION     VARCHAR2(500),
+    DIFFICULTE      VARCHAR2(20)    CHECK (DIFFICULTE IN ('Facile', 'Moyen', 'Difficile')),
+    DUREE_MINUTES   NUMBER(5)       NOT NULL,
+    PERSONNES       NUMBER(3)       DEFAULT 4,
+    ID_CATEGORIE    NUMBER          REFERENCES CATEGORIES(ID_CATEGORIE),
+    ID_USER         NUMBER          REFERENCES UTILISATEURS(ID_USER),
+    DATE_AJOUT      DATE            DEFAULT SYSDATE
+);
+
+-- TABLE INGREDIENTS
+CREATE TABLE INGREDIENTS (
+    ID_INGREDIENT   NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ID_RECETTE      NUMBER          NOT NULL REFERENCES RECETTES(ID_RECETTE) ON DELETE CASCADE,
+    NOM_INGREDIENT  VARCHAR2(200)   NOT NULL,
+    ORDRE           NUMBER(3)       DEFAULT 1
+);
+
+
+
+-- TABLE ETAPES
+CREATE TABLE ETAPES (
+    ID_ETAPE        NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ID_RECETTE      NUMBER          NOT NULL REFERENCES RECETTES(ID_RECETTE) ON DELETE CASCADE,
+    DESCRIPTION     VARCHAR2(500)   NOT NULL,
+    NUMERO_ETAPE    NUMBER(3)       NOT NULL
+);
+
+
+-- TABLE FAVORIS
+CREATE TABLE FAVORIS (
+    ID_FAVORI       NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ID_USER         NUMBER          NOT NULL REFERENCES UTILISATEURS(ID_USER) ON DELETE CASCADE,
+    ID_RECETTE      NUMBER          NOT NULL REFERENCES RECETTES(ID_RECETTE) ON DELETE CASCADE,
+    DATE_AJOUT      DATE            DEFAULT SYSDATE,
+    CONSTRAINT UK_FAVORI UNIQUE (ID_USER, ID_RECETTE)
+);
+
+
+-- ============================================================
+-- INSERTION DES DONNEES
+-- ============================================================
+ 
+-- Categories
+INSERT INTO CATEGORIES (NOM, DESCRIPTION) VALUES ('Plat', 'Plats principaux marocains');
+INSERT INTO CATEGORIES (NOM, DESCRIPTION) VALUES ('Entrée', 'Entrées et salades');
+INSERT INTO CATEGORIES (NOM, DESCRIPTION) VALUES ('Dessert', 'Desserts et pâtisseries');
+INSERT INTO CATEGORIES (NOM, DESCRIPTION) VALUES ('Soupe', 'Soupes et potages');
+
+
+-- Utilisateur admin
+INSERT INTO UTILISATEURS (NOM, EMAIL, MOT_DE_PASSE, ROLE)
+VALUES ('Admin', 'admin@recettes.ma', 'admin123', 'ADMIN');
+ 
+-- Utilisateur normal
+INSERT INTO UTILISATEURS (NOM, EMAIL, MOT_DE_PASSE, ROLE)
+VALUES ('Mohammed Alami', 'mariam@email.com', 'user123', 'USER');
+ 
+ 
+ -- Recettes
+INSERT INTO RECETTES (NOM, DESCRIPTION, DIFFICULTE, DUREE_MINUTES, PERSONNES, ID_CATEGORIE, ID_USER)
+VALUES ('Tagine poulet citron', 'Tagine traditionnel au poulet et citrons confits', 'Facile', 45, 4, 1, 1);
+ 
+INSERT INTO RECETTES (NOM, DESCRIPTION, DIFFICULTE, DUREE_MINUTES, PERSONNES, ID_CATEGORIE, ID_USER)
+VALUES ('Salade marocaine', 'Salade fraîche aux tomates et concombres', 'Facile', 15, 4, 2, 1);
+ 
+ 
+ INSERT INTO RECETTES (NOM, DESCRIPTION, DIFFICULTE, DUREE_MINUTES, PERSONNES, ID_CATEGORIE, ID_USER)
+VALUES ('Couscous royal', 'Couscous traditionnel avec viande et légumes', 'Moyen', 90, 6, 1, 1);
+ 
+INSERT INTO RECETTES (NOM, DESCRIPTION, DIFFICULTE, DUREE_MINUTES, PERSONNES, ID_CATEGORIE, ID_USER)
+VALUES ('Harira', 'Soupe traditionnelle marocaine', 'Moyen', 60, 6, 4, 1);
+ 
+INSERT INTO RECETTES (NOM, DESCRIPTION, DIFFICULTE, DUREE_MINUTES, PERSONNES, ID_CATEGORIE, ID_USER)
+VALUES ('Pastilla au poulet', 'Pastilla feuilletée au poulet et amandes', 'Difficile', 120, 6, 1, 1);
+ 
+INSERT INTO RECETTES (NOM, DESCRIPTION, DIFFICULTE, DUREE_MINUTES, PERSONNES, ID_CATEGORIE, ID_USER)
+VALUES ('Chebakia', 'Gâteau marocain au miel et sésame', 'Moyen', 75, 8, 3, 1);
+
+
+
+-- Ingredients Tagine (ID=1)
+INSERT INTO INGREDIENTS (ID_RECETTE, NOM_INGREDIENT, ORDRE) VALUES (1, '1 poulet entier coupé en morceaux', 1);
+INSERT INTO INGREDIENTS (ID_RECETTE, NOM_INGREDIENT, ORDRE) VALUES (1, '2 citrons confits', 2);
+INSERT INTO INGREDIENTS (ID_RECETTE, NOM_INGREDIENT, ORDRE) VALUES (1, '100g d''olives vertes', 3);
+INSERT INTO INGREDIENTS (ID_RECETTE, NOM_INGREDIENT, ORDRE) VALUES (1, '1 oignon émincé', 4);
+INSERT INTO INGREDIENTS (ID_RECETTE, NOM_INGREDIENT, ORDRE) VALUES (1, '1 c.à.c de safran', 5);
+INSERT INTO INGREDIENTS (ID_RECETTE, NOM_INGREDIENT, ORDRE) VALUES (1, '1 c.à.c de gingembre', 6);
+INSERT INTO INGREDIENTS (ID_RECETTE, NOM_INGREDIENT, ORDRE) VALUES (1, 'Huile d''olive, sel et poivre', 7);
+
+
+
+
+-- Etapes Tagine (ID=1)
+INSERT INTO ETAPES (ID_RECETTE, DESCRIPTION, NUMERO_ETAPE) VALUES (1, 'Mariner le poulet avec les épices pendant 1h au réfrigérateur.', 1);
+INSERT INTO ETAPES (ID_RECETTE, DESCRIPTION, NUMERO_ETAPE) VALUES (1, 'Faire revenir les oignons et l''ail dans l''huile d''olive.', 2);
+INSERT INTO ETAPES (ID_RECETTE, DESCRIPTION, NUMERO_ETAPE) VALUES (1, 'Ajouter le poulet et faire dorer 10 minutes.', 3);
+INSERT INTO ETAPES (ID_RECETTE, DESCRIPTION, NUMERO_ETAPE) VALUES (1, 'Ajouter les citrons confits et les olives.', 4);
+INSERT INTO ETAPES (ID_RECETTE, DESCRIPTION, NUMERO_ETAPE) VALUES (1, 'Couvrir et cuire à feu doux 35 minutes.', 5);
+INSERT INTO ETAPES (ID_RECETTE, DESCRIPTION, NUMERO_ETAPE) VALUES (1, 'Servir chaud avec du pain marocain.', 6);
+ 
+COMMIT;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
